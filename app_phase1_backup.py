@@ -1,0 +1,547 @@
+from flask import Flask, render_template, request
+import pandas as pd
+import joblib
+from datetime import datetime
+import os
+
+app = Flask(__name__)
+
+
+# ============================================================
+# LOAD MODEL
+# ============================================================
+
+model = joblib.load("cybershield_final_model.pkl")
+
+
+# ============================================================
+# LOAD DATA
+# ============================================================
+
+X = pd.read_csv("X.csv")
+y = pd.read_csv("y.csv")
+
+# Convert y to 1D
+y = y.iloc[:, 0]
+
+
+# ============================================================
+# ACTIVITY LOG FILE
+# ============================================================
+
+LOG_FILE = "activity_logs.csv"
+
+LOG_COLUMNS = [
+    "Time",
+    "Record",
+    "Prediction",
+    "Probability",
+    "Status"
+]
+
+
+# Create log file if it does not exist
+if not os.path.exists(LOG_FILE):
+
+    pd.DataFrame(
+        columns=LOG_COLUMNS
+    ).to_csv(
+        LOG_FILE,
+        index=False
+    )
+
+
+# ============================================================
+# LOAD ACTIVITY LOGS
+# ============================================================
+
+def load_logs():
+
+    try:
+
+        logs_df = pd.read_csv(LOG_FILE)
+
+        if logs_df.empty:
+            return []
+
+        return logs_df.to_dict("records")
+
+    except Exception:
+
+        return []
+
+
+# ============================================================
+# CALCULATE DASHBOARD STATISTICS
+# ============================================================
+
+def dashboard_stats():
+
+    logs = load_logs()
+
+    total_scans = len(logs)
+
+    safe_count = 0
+    threat_count = 0
+
+    for log in logs:
+
+        if str(log.get("Status", "")).upper() == "THREAT":
+            threat_count += 1
+
+        else:
+            safe_count += 1
+
+    return (
+        total_scans,
+        safe_count,
+        threat_count,
+        logs
+    )
+
+
+# ============================================================
+# HOME PAGE
+# ============================================================
+
+@app.route("/")
+def home():
+
+    (
+        total_scans,
+        safe_count,
+        threat_count,
+        logs
+    ) = dashboard_stats()
+
+    return render_template(
+
+        "index.html",
+
+        prediction=None,
+        probability=None,
+        actual=None,
+        result=None,
+
+        risk_score=0,
+        risk_level="LOW",
+        threat_status="SAFE",
+
+        explanation="",
+        recommended_action="",
+
+        total_scans=total_scans,
+        safe_count=safe_count,
+        threat_count=threat_count,
+
+        logs=logs
+    )
+
+
+# ============================================================
+# THREAT PREDICTION
+# ============================================================
+
+@app.route(
+    "/predict",
+    methods=["POST"]
+)
+def predict():
+
+    # --------------------------------------------------------
+    # GET RECORD NUMBER
+    # --------------------------------------------------------
+
+    try:
+
+        record_number = int(
+            request.form["record_number"]
+        )
+
+    except (ValueError, KeyError):
+
+        (
+            total_scans,
+            safe_count,
+            threat_count,
+            logs
+        ) = dashboard_stats()
+
+        return render_template(
+
+            "index.html",
+
+            prediction="INVALID",
+            probability=0,
+            actual="UNKNOWN",
+            result="INVALID RECORD",
+
+            risk_score=0,
+            risk_level="LOW",
+            threat_status="INVALID",
+
+            explanation=(
+                "The entered record number "
+                "is not valid."
+            ),
+
+            recommended_action=(
+                "Enter a valid numeric dataset "
+                "record number."
+            ),
+
+            total_scans=total_scans,
+            safe_count=safe_count,
+            threat_count=threat_count,
+
+            logs=logs
+        )
+
+
+    # --------------------------------------------------------
+    # VALIDATE RECORD NUMBER
+    # --------------------------------------------------------
+
+    if (
+        record_number < 1
+        or record_number > len(X)
+    ):
+
+        (
+            total_scans,
+            safe_count,
+            threat_count,
+            logs
+        ) = dashboard_stats()
+
+        return render_template(
+
+            "index.html",
+
+            prediction="INVALID",
+            probability=0,
+            actual="UNKNOWN",
+            result="INVALID RECORD",
+
+            risk_score=0,
+            risk_level="LOW",
+            threat_status="INVALID",
+
+            explanation=(
+                f"Record number must be between "
+                f"1 and {len(X)}."
+            ),
+
+            recommended_action=(
+                "Enter a record number within "
+                "the available dataset range."
+            ),
+
+            total_scans=total_scans,
+            safe_count=safe_count,
+            threat_count=threat_count,
+
+            logs=logs
+        )
+
+
+    # --------------------------------------------------------
+    # SELECT DATASET RECORD
+    # --------------------------------------------------------
+
+    index = record_number - 1
+
+    sample = X.iloc[[index]]
+
+
+    # --------------------------------------------------------
+    # MODEL PREDICTION
+    # --------------------------------------------------------
+
+    prediction_value = model.predict(sample)[0]
+
+
+    # --------------------------------------------------------
+    # MODEL PROBABILITY
+    # --------------------------------------------------------
+
+    probability_values = model.predict_proba(sample)[0]
+
+
+    # Find probability of ATTACK class safely
+    attack_probability = 0.0
+
+    try:
+
+        classes = list(model.classes_)
+
+        if 1 in classes:
+
+            attack_index = classes.index(1)
+
+            attack_probability = (
+                probability_values[attack_index]
+                * 100
+            )
+
+        else:
+
+            attack_probability = 0.0
+
+    except Exception:
+
+        # Fallback for binary models
+        if len(probability_values) > 1:
+
+            attack_probability = (
+                probability_values[1]
+                * 100
+            )
+
+        else:
+
+            attack_probability = 0.0
+
+
+    attack_probability = round(
+        attack_probability,
+        2
+    )
+
+
+    # --------------------------------------------------------
+    # ACTUAL LABEL
+    # --------------------------------------------------------
+
+    actual_value = y.iloc[index]
+
+
+    # --------------------------------------------------------
+    # CONVERT PREDICTION TO TEXT
+    # --------------------------------------------------------
+
+    if prediction_value == 0:
+
+        prediction = "NORMAL"
+
+    else:
+
+        prediction = "ATTACK"
+
+
+    # --------------------------------------------------------
+    # CONVERT ACTUAL LABEL TO TEXT
+    # --------------------------------------------------------
+
+    if actual_value == 0:
+
+        actual = "NORMAL"
+
+    else:
+
+        actual = "ATTACK"
+
+
+    # --------------------------------------------------------
+    # VERIFY PREDICTION
+    # --------------------------------------------------------
+
+    if prediction_value == actual_value:
+
+        result = "CORRECT PREDICTION"
+
+    else:
+
+        result = "INCORRECT PREDICTION"
+
+
+    # ========================================================
+    # RISK ANALYSIS
+    # ========================================================
+
+    risk_score = round(
+        attack_probability
+    )
+
+
+    # --------------------------------------------------------
+    # RISK LEVEL
+    # --------------------------------------------------------
+
+    if risk_score >= 80:
+
+        risk_level = "CRITICAL"
+
+    elif risk_score >= 60:
+
+        risk_level = "HIGH"
+
+    elif risk_score >= 30:
+
+        risk_level = "MEDIUM"
+
+    else:
+
+        risk_level = "LOW"
+
+
+    # --------------------------------------------------------
+    # THREAT STATUS
+    # --------------------------------------------------------
+
+    if prediction == "ATTACK":
+
+        threat_status = "ACTIVE THREAT"
+
+    else:
+
+        threat_status = "SAFE"
+
+
+    # ========================================================
+    # AI SECURITY EXPLANATION
+    # ========================================================
+
+    if prediction == "ATTACK":
+
+        explanation = (
+
+            "The Random Forest detection engine "
+            "classified this network traffic record "
+            "as suspicious attack traffic. The model "
+            "identified patterns associated with "
+            "malicious network activity."
+        )
+
+        recommended_action = (
+
+            "Investigate this traffic record and "
+            "review the associated network activity. "
+            "If the traffic is confirmed malicious, "
+            "consider blocking the source and "
+            "monitoring related connections."
+        )
+
+    else:
+
+        explanation = (
+
+            "The Random Forest detection engine "
+            "classified this network traffic record "
+            "as normal traffic. No strong indicators "
+            "of malicious network behavior were "
+            "identified by the model."
+        )
+
+        recommended_action = (
+
+            "No immediate action is required. "
+            "Continue monitoring network traffic "
+            "for unusual activity."
+        )
+
+
+    # ========================================================
+    # SAVE ACTIVITY LOG
+    # ========================================================
+
+    current_time = datetime.now().strftime(
+        "%H:%M:%S"
+    )
+
+
+    if prediction == "NORMAL":
+
+        status = "SAFE"
+
+    else:
+
+        status = "THREAT"
+
+
+    log_data = pd.DataFrame([{
+
+        "Time": current_time,
+
+        "Record": record_number,
+
+        "Prediction": prediction,
+
+        "Probability": (
+            f"{attack_probability}%"
+        ),
+
+        "Status": status
+
+    }])
+
+
+    log_data.to_csv(
+
+        LOG_FILE,
+
+        mode="a",
+
+        header=False,
+
+        index=False
+    )
+
+
+    # ========================================================
+    # UPDATED DASHBOARD STATISTICS
+    # ========================================================
+
+    (
+        total_scans,
+        safe_count,
+        threat_count,
+        logs
+    ) = dashboard_stats()
+
+
+    # ========================================================
+    # SEND DATA TO DASHBOARD
+    # ========================================================
+
+    return render_template(
+
+        "index.html",
+
+        prediction=prediction,
+
+        probability=attack_probability,
+
+        actual=actual,
+
+        result=result,
+
+        risk_score=risk_score,
+
+        risk_level=risk_level,
+
+        threat_status=threat_status,
+
+        explanation=explanation,
+
+        recommended_action=recommended_action,
+
+        total_scans=total_scans,
+
+        safe_count=safe_count,
+
+        threat_count=threat_count,
+
+        logs=logs
+    )
+
+
+# ============================================================
+# START APPLICATION
+# ============================================================
+
+if __name__ == "__main__":
+
+    app.run(
+        debug=True
+    )

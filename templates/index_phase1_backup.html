@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CyberShield AI</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #07111f;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0b1728;
+            border-bottom: 1px solid #1e293b;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #22c55e;
+        }
+
+        .status {
+            color: #22c55e;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1400px;
+            margin: 35px auto;
+        }
+
+        .hero {
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #0d1b2e;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .card-title {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .online {
+            color: #22c55e;
+        }
+
+        .scanner {
+            background: #0d1b2e;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            max-width: 600px;
+        }
+
+        input {
+            flex: 1;
+            background: #07111f;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #22c55e;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* RESULT */
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+        }
+
+        .attack {
+            border-color: #ef4444;
+            background: rgba(127, 29, 29, 0.15);
+        }
+
+        .normal {
+            border-color: #22c55e;
+            background: rgba(20, 83, 45, 0.15);
+        }
+
+        .result-title {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .attack-text {
+            color: #ef4444;
+        }
+
+        .normal-text {
+            color: #22c55e;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .result-box {
+            background: #07111f;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* AI ANALYSIS */
+
+        .ai-analysis {
+            margin-top: 20px;
+            background: #07111f;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .ai-analysis h3 {
+            margin-bottom: 8px;
+            color: #38bdf8;
+        }
+
+        .ai-analysis p {
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        /* ANALYTICS */
+
+        .analytics {
+            margin-bottom: 30px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .analytics-card {
+            background: #0d1b2e;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .analytics-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .safe {
+            color: #22c55e;
+        }
+
+        .threat {
+            color: #ef4444;
+        }
+
+        .rate {
+            color: #38bdf8;
+        }
+
+        /* ACTIVITY LOG */
+
+        .logs {
+            background: #0d1b2e;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        /* SYSTEM */
+
+        .system {
+            margin-top: 30px;
+        }
+
+        .system-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .system-box {
+            background: #0d1b2e;
+            border: 1px solid #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .system-box strong {
+            display: block;
+            margin-top: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+            margin-top: 30px;
+            border-top: 1px solid #1e293b;
+        }
+
+        @media(max-width: 900px) {
+
+            .cards,
+            .result-grid,
+            .analytics-grid,
+            .system-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+        @media(max-width: 600px) {
+
+            .cards,
+            .result-grid,
+            .analytics-grid,
+            .system-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <div class="navbar">
+
+        <div class="logo">
+            🛡️ Cyber<span>Shield AI</span>
+        </div>
+
+        <div class="status">
+            ● DETECTION ENGINE ONLINE
+        </div>
+
+    </div>
+
+
+    <main class="container">
+
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <h1>
+                Threat Detection Center
+            </h1>
+
+            <p>
+                AI-powered network threat detection
+                and security monitoring platform.
+            </p>
+
+        </section>
+
+
+        <!-- MODEL CARDS -->
+
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="card-title">
+                    DETECTION ENGINE
+                </div>
+
+                <div class="card-value online">
+                    ONLINE
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    MODEL ACCURACY
+                </div>
+
+                <div class="card-value">
+                    99.90%
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    FEATURES
+                </div>
+
+                <div class="card-value">
+                    122
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    F1 SCORE
+                </div>
+
+                <div class="card-value">
+                    99.89%
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SCANNER -->
+
+        <section class="scanner">
+
+            <div class="section-title">
+                Network Threat Scanner
+            </div>
+
+            <div class="section-description">
+
+                Enter a KDDTrain+ dataset record number
+                to analyze network traffic using the
+                Random Forest AI detection engine.
+
+            </div>
+
+
+            <form
+                action="/predict"
+                method="POST"
+            >
+
+                <div class="form-row">
+
+                    <input
+                        type="number"
+                        name="record_number"
+                        placeholder="Enter record number"
+                        min="1"
+                        required
+                    >
+
+                    <button type="submit">
+                        Detect Threat
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- RESULT -->
+
+            {% if prediction %}
+
+            <div class="result
+                {% if prediction == 'ATTACK' %}
+                    attack
+                {% else %}
+                    normal
+                {% endif %}
+            ">
+
+                {% if prediction == "ATTACK" %}
+
+                <div class="result-title attack-text">
+                    ⚠️ ATTACK DETECTED
+                </div>
+
+                {% else %}
+
+                <div class="result-title normal-text">
+                    ✓ NORMAL TRAFFIC
+                </div>
+
+                {% endif %}
+
+
+                <div class="result-grid">
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            RISK LEVEL
+                        </div>
+
+                        <div class="value">
+                            {{ risk_level }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            RISK SCORE
+                        </div>
+
+                        <div class="value">
+                            {{ risk_score }}/100
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            ATTACK PROBABILITY
+                        </div>
+
+                        <div class="value">
+                            {{ probability }}%
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            THREAT STATUS
+                        </div>
+
+                        <div class="value">
+                            {{ threat_status }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            ACTUAL LABEL
+                        </div>
+
+                        <div class="value">
+                            {{ actual }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            MODEL PREDICTION
+                        </div>
+
+                        <div class="value">
+                            {{ prediction }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-box">
+
+                        <div class="label">
+                            VERIFICATION
+                        </div>
+
+                        <div class="value">
+                            {{ result }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AI ANALYSIS -->
+
+                <div class="ai-analysis">
+
+                    <h3>
+                        AI Security Analysis
+                    </h3>
+
+                    <p>
+                        {{ explanation }}
+                    </p>
+
+
+                    <h3>
+                        Recommended Action
+                    </h3>
+
+                    <p>
+                        {{ recommended_action }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- SECURITY ANALYTICS -->
+
+        <section class="analytics">
+
+            <div class="section-title">
+                Security Analytics
+            </div>
+
+            <div class="section-description">
+
+                Real-time overview of network threat
+                detection activity.
+
+            </div>
+
+
+            <div class="analytics-grid">
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        TOTAL SCANS
+                    </div>
+
+                    <div class="analytics-number">
+                        {{ total_scans }}
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        SAFE TRAFFIC
+                    </div>
+
+                    <div class="analytics-number safe">
+                        {{ safe_count }}
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        THREATS DETECTED
+                    </div>
+
+                    <div class="analytics-number threat">
+                        {{ threat_count }}
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        THREAT DETECTION RATE
+                    </div>
+
+                    <div class="analytics-number rate">
+
+                        {% if total_scans > 0 %}
+
+                            {{ "%.2f"|format(
+                                (threat_count / total_scans) * 100
+                            ) }}%
+
+                        {% else %}
+
+                            0%
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        SAFE TRAFFIC RATE
+                    </div>
+
+                    <div class="analytics-number safe">
+
+                        {% if total_scans > 0 %}
+
+                            {{ "%.2f"|format(
+                                (safe_count / total_scans) * 100
+                            ) }}%
+
+                        {% else %}
+
+                            0%
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-card">
+
+                    <div class="label">
+                        SECURITY STATUS
+                    </div>
+
+                    <div class="analytics-number online">
+                        PROTECTED
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIVITY LOGS -->
+
+        <section class="logs">
+
+            <div class="section-title">
+                Activity Logs
+            </div>
+
+            <div class="section-description">
+
+                Recent network threat detection activity.
+
+            </div>
+
+
+            {% if logs %}
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Time
+                        </th>
+
+                        <th>
+                            Record
+                        </th>
+
+                        <th>
+                            Prediction
+                        </th>
+
+                        <th>
+                            Probability
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for log in logs|reverse %}
+
+                    <tr>
+
+                        <td>
+                            {{ log["Time"] }}
+                        </td>
+
+                        <td>
+                            {{ log["Record"] }}
+                        </td>
+
+                        <td>
+                            {{ log["Prediction"] }}
+                        </td>
+
+                        <td>
+                            {{ log["Probability"] }}
+                        </td>
+
+                        <td>
+
+                            {% if log["Status"] == "THREAT" %}
+
+                                <span class="threat">
+                                    ⚠ THREAT
+                                </span>
+
+                            {% else %}
+
+                                <span class="safe">
+                                    ✓ SAFE
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+                <p style="color:#94a3b8;">
+                    No detection activity yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- SYSTEM STATUS -->
+
+        <section class="system">
+
+            <div class="section-title">
+                System Status
+            </div>
+
+            <div class="section-description">
+
+                CyberShield AI detection infrastructure.
+
+            </div>
+
+
+            <div class="system-grid">
+
+
+                <div class="system-box">
+
+                    Detection Engine
+
+                    <strong class="online">
+                        ● ONLINE
+                    </strong>
+
+                </div>
+
+
+                <div class="system-box">
+
+                    ML Model
+
+                    <strong class="online">
+                        ● LOADED
+                    </strong>
+
+                </div>
+
+
+                <div class="system-box">
+
+                    Model Type
+
+                    <strong>
+                        RANDOM FOREST
+                    </strong>
+
+                </div>
+
+
+                <div class="system-box">
+
+                    Dataset
+
+                    <strong>
+                        KDDTrain+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <div class="footer">
+
+        CyberShield AI • Machine Learning Based
+        Cyber Threat Detection System
+
+    </div>
+
+
+</body>
+
+</html>

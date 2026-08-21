@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CyberShield | Threat Detection Center</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #111827;
+            padding: 20px 40px;
+            border-bottom: 1px solid #263244;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .title {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #111827;
+            border: 1px solid #263244;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card-title {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .scanner {
+            background: #111827;
+            border: 1px solid #263244;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 30px;
+        }
+
+        .scanner h2 {
+            margin-bottom: 8px;
+        }
+
+        .scanner p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            background: #0b1120;
+            color: white;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 14px;
+            width: 280px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 25px;
+            background: #0b1120;
+            border: 1px solid #263244;
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .result h3 {
+            margin-bottom: 12px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .logs {
+            background: #111827;
+            border: 1px solid #263244;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .logs h2 {
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #0b1120;
+            border: 1px solid #263244;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #263244;
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .safe {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .threat {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cards,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            input,
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">🛡️ CyberShield</div>
+        <div class="subtitle">Machine Learning Based Cyber Threat Detection System</div>
+    </header>
+
+    <main class="container">
+
+        <h1 class="title">Threat Detection Center</h1>
+
+        <p class="description">
+            Analyze network traffic using the trained Random Forest detection engine.
+        </p>
+
+        <!-- Model Information -->
+        <div class="cards">
+
+            <div class="card">
+                <div class="card-title">Detection Engine</div>
+                <div class="card-value">ONLINE</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Model Accuracy</div>
+                <div class="card-value">99.90%</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Features</div>
+                <div class="card-value">122</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">F1 Score</div>
+                <div class="card-value">99.89%</div>
+            </div>
+
+        </div>
+
+        <!-- Scanner -->
+        <section class="scanner">
+
+            <h2>Network Threat Scanner</h2>
+
+            <p>
+                Enter a KDDTrain+ dataset record number to analyze network traffic.
+            </p>
+
+            <form action="/predict" method="POST">
+
+                <input
+                    type="number"
+                    name="record_number"
+                    min="1"
+                    max="125973"
+                    placeholder="Enter record number"
+                    required
+                >
+
+                <button type="submit">
+                    Detect Threat
+                </button>
+
+            </form>
+
+            {% if prediction %}
+
+            <div class="result">
+
+                <h3>
+                    {% if prediction == "ATTACK" %}
+                        ⚠️ ATTACK DETECTED
+                    {% else %}
+                        ✅ NORMAL TRAFFIC
+                    {% endif %}
+                </h3>
+
+                <div class="result-row">
+                    <span>Attack Probability</span>
+                    <strong>{{ probability }}%</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Actual Label</span>
+                    <strong>{{ actual }}</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Model Prediction</span>
+                    <strong>{{ prediction }}</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Verification</span>
+                    <strong>{{ result }}</strong>
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Activity Logs -->
+        <section class="logs">
+
+            <h2>Activity Logs</h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <div class="stat-label">TOTAL SCANS</div>
+                    <div class="stat-value">
+                        {{ total_scans }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">SAFE TRAFFIC</div>
+                    <div class="stat-value safe">
+                        {{ safe_count }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">THREATS DETECTED</div>
+                    <div class="stat-value threat">
+                        {{ threat_count }}
+                    </div>
+                </div>
+
+            </div>
+
+            {% if logs %}
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Record</th>
+                        <th>Prediction</th>
+                        <th>Probability</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in logs|reverse %}
+
+                    <tr>
+                        <td>{{ log["Time"] }}</td>
+
+                        <td>
+                            {{ log["Record"] }}
+                        </td>
+
+                        <td>
+                            {{ log["Prediction"] }}
+                        </td>
+
+                        <td>
+                            {{ log["Probability"] }}
+                        </td>
+
+                        <td>
+                            {% if log["Status"] == "THREAT" %}
+                                <span class="threat">⚠ THREAT</span>
+                            {% else %}
+                                <span class="safe">✓ SAFE</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <p style="color:#94a3b8;">
+                No detection activity yet.
+            </p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <div class="footer">
+        CyberShield • Machine Learning Based Cyber Threat Detection System
+    </div>
+
+</body>
+</html>

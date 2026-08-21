@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CyberShield AI - Model Analytics</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #050b14;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0a1422;
+            border-bottom: 1px solid #1e293b;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #22c55e;
+        }
+
+        .online {
+            color: #22c55e;
+        }
+
+        .container {
+            width: 88%;
+            max-width: 1400px;
+            margin: 35px auto;
+        }
+
+        .hero {
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #94a3b8;
+        }
+
+        .section {
+            background: #0b1727;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .metric {
+            background: #050b14;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .metric-label {
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .metric-value {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #22c55e;
+        }
+
+        .best {
+            border-color: #22c55e;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .model-name {
+            font-weight: bold;
+        }
+
+        .rf {
+            color: #22c55e;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .chart-card {
+            background: #050b14;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 18px;
+            font-size: 17px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .winner {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid #22c55e;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .winner h2 {
+            color: #22c55e;
+            margin-bottom: 10px;
+        }
+
+        .winner p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            border-top: 1px solid #1e293b;
+            padding: 25px;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #38bdf8;
+            text-decoration: none;
+            border: 1px solid #334155;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .back:hover {
+            border-color: #38bdf8;
+        }
+
+        @media(max-width: 900px) {
+
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media(max-width: 600px) {
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡️ Cyber<span>Shield AI</span>
+    </div>
+
+    <div class="online">
+        ● DETECTION ENGINE ONLINE
+    </div>
+
+</header>
+
+
+<main class="container">
+
+
+<section class="hero">
+
+    <h1>
+        Model Analytics
+    </h1>
+
+    <p>
+        Machine learning model performance
+        and security detection analytics.
+    </p>
+
+</section>
+
+
+<!-- RANDOM FOREST -->
+
+<section class="section">
+
+    <div class="section-title">
+        Random Forest AI Model
+    </div>
+
+    <div class="description">
+        Performance metrics of the primary
+        CyberShield threat detection engine.
+    </div>
+
+
+    <div class="metrics">
+
+
+        <div class="metric best">
+
+            <div class="metric-label">
+                ACCURACY
+            </div>
+
+            <div class="metric-value">
+                {{ rf_accuracy }}%
+            </div>
+
+        </div>
+
+
+        <div class="metric best">
+
+            <div class="metric-label">
+                PRECISION
+            </div>
+
+            <div class="metric-value">
+                {{ rf_precision }}%
+            </div>
+
+        </div>
+
+
+        <div class="metric best">
+
+            <div class="metric-label">
+                RECALL
+            </div>
+
+            <div class="metric-value">
+                {{ rf_recall }}%
+            </div>
+
+        </div>
+
+
+        <div class="metric best">
+
+            <div class="metric-label">
+                F1 SCORE
+            </div>
+
+            <div class="metric-value">
+                {{ rf_f1 }}%
+            </div>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- MODEL COMPARISON -->
+
+<section class="section">
+
+    <div class="section-title">
+        Model Comparison
+    </div>
+
+    <div class="description">
+        Comparison of machine learning models
+        evaluated for CyberShield threat detection.
+    </div>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        MODEL
+                    </th>
+
+                    <th>
+                        ACCURACY
+                    </th>
+
+                    <th>
+                        PRECISION
+                    </th>
+
+                    <th>
+                        RECALL
+                    </th>
+
+                    <th>
+                        F1 SCORE
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for model in comparison %}
+
+                <tr>
+
+                    <td class="model-name
+                        {% if model['Model'] == 'Random Forest' %}
+                            rf
+                        {% endif %}
+                    ">
+
+                        {{ model["Model"] }}
+
+                    </td>
+
+                    <td>
+                        {{ model["Accuracy"] }}%
+                    </td>
+
+                    <td>
+                        {{ model["Precision"] }}%
+                    </td>
+
+                    <td>
+                        {{ model["Recall"] }}%
+                    </td>
+
+                    <td>
+                        {{ model["F1 Score"] }}%
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- WINNER -->
+
+<section class="section">
+
+    <div class="winner">
+
+        <h2>
+            🏆 Best Performing Model: Random Forest
+        </h2>
+
+        <p>
+
+            Random Forest achieved the highest overall
+            performance among the evaluated models.
+            With an accuracy of {{ rf_accuracy }}% and
+            an F1 Score of {{ rf_f1 }}%, it is currently
+            selected as the primary CyberShield detection
+            engine.
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- VISUAL ANALYTICS -->
+
+<section class="section">
+
+    <div class="section-title">
+        Security Model Visualizations
+    </div>
+
+    <div class="description">
+        Visual analysis of model predictions and
+        important network traffic features.
+    </div>
+
+
+    <div class="chart-grid">
+
+
+        <div class="chart-card">
+
+            <h3>
+                Confusion Matrix
+            </h3>
+
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='confusion_matrix.png'
+                ) }}"
+                alt="Confusion Matrix"
+            >
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <h3>
+                Feature Importance
+            </h3>
+
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='feature_importance.png'
+                ) }}"
+                alt="Feature Importance"
+            >
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<a
+    href="/"
+    class="back"
+>
+    ← Back to Threat Detection
+</a>
+
+
+</main>
+
+
+<footer class="footer">
+
+    CyberShield AI • Machine Learning Based
+    Cyber Threat Detection System
+
+</footer>
+
+
+</body>
+
+</html>
