@@ -4,6 +4,7 @@ import joblib
 from datetime import datetime
 import os
 
+
 app = Flask(__name__)
 
 
@@ -21,8 +22,66 @@ model = joblib.load("cybershield_final_model.pkl")
 X = pd.read_csv("X.csv")
 y = pd.read_csv("y.csv")
 
-# Convert y to 1D
+# Convert y to 1D Series
 y = y.iloc[:, 0]
+
+
+# ============================================================
+# LEVEL 2 - THREAT INTELLIGENCE DATA
+# ============================================================
+
+KDD_COLUMNS = [
+    "duration",
+    "protocol",
+    "service",
+    "flag",
+    "src_bytes",
+    "dst_bytes",
+    "land",
+    "wrong_fragment",
+    "urgent",
+    "hot",
+    "num_failed_logins",
+    "logged_in",
+    "num_compromised",
+    "root_shell",
+    "su_attempted",
+    "num_root",
+    "num_file_creations",
+    "num_shells",
+    "num_access_files",
+    "num_outbound_cmds",
+    "is_host_login",
+    "is_guest_login",
+    "count",
+    "srv_count",
+    "serror_rate",
+    "srv_serror_rate",
+    "rerror_rate",
+    "srv_rerror_rate",
+    "same_srv_rate",
+    "diff_srv_rate",
+    "srv_diff_host_rate",
+    "dst_host_count",
+    "dst_host_srv_count",
+    "dst_host_same_srv_rate",
+    "dst_host_diff_srv_rate",
+    "dst_host_same_src_port_rate",
+    "dst_host_srv_diff_host_rate",
+    "dst_host_serror_rate",
+    "dst_host_srv_serror_rate",
+    "dst_host_rerror_rate",
+    "dst_host_srv_rerror_rate",
+    "attack_type",
+    "difficulty"
+]
+
+
+kdd_df = pd.read_csv(
+    "dataset/KDDTrain+.txt",
+    header=None,
+    names=KDD_COLUMNS
+)
 
 
 # ============================================================
@@ -72,7 +131,7 @@ def load_logs():
 
 
 # ============================================================
-# CALCULATE DASHBOARD STATISTICS
+# DASHBOARD STATISTICS
 # ============================================================
 
 def dashboard_stats():
@@ -87,9 +146,11 @@ def dashboard_stats():
     for log in logs:
 
         if str(log.get("Status", "")).upper() == "THREAT":
+
             threat_count += 1
 
         else:
+
             safe_count += 1
 
     return (
@@ -98,6 +159,44 @@ def dashboard_stats():
         threat_count,
         logs
     )
+
+
+# ============================================================
+# LEVEL 2 - THREAT INTELLIGENCE
+# ============================================================
+
+def get_threat_intelligence(record_number):
+
+    index = record_number - 1
+
+    row = kdd_df.iloc[index]
+
+    return {
+
+        "protocol": str(
+            row["protocol"]
+        ).upper(),
+
+        "service": str(
+            row["service"]
+        ).upper(),
+
+        "connection_state": str(
+            row["flag"]
+        ).upper(),
+
+        "source_bytes": int(
+            row["src_bytes"]
+        ),
+
+        "destination_bytes": int(
+            row["dst_bytes"]
+        ),
+
+        "attack_type": str(
+            row["attack_type"]
+        ).upper()
+    }
 
 
 # ============================================================
@@ -130,6 +229,8 @@ def home():
         explanation="",
         recommended_action="",
 
+        threat_intelligence=None,
+
         total_scans=total_scans,
         safe_count=safe_count,
         threat_count=threat_count,
@@ -148,9 +249,9 @@ def home():
 )
 def predict():
 
-    # --------------------------------------------------------
+    # ========================================================
     # GET RECORD NUMBER
-    # --------------------------------------------------------
+    # ========================================================
 
     try:
 
@@ -190,6 +291,8 @@ def predict():
                 "record number."
             ),
 
+            threat_intelligence=None,
+
             total_scans=total_scans,
             safe_count=safe_count,
             threat_count=threat_count,
@@ -198,14 +301,11 @@ def predict():
         )
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # VALIDATE RECORD NUMBER
-    # --------------------------------------------------------
+    # ========================================================
 
-    if (
-        record_number < 1
-        or record_number > len(X)
-    ):
+    if record_number < 1 or record_number > len(X):
 
         (
             total_scans,
@@ -233,9 +333,10 @@ def predict():
             ),
 
             recommended_action=(
-                "Enter a record number within "
-                "the available dataset range."
+                "Enter a valid record number."
             ),
+
+            threat_intelligence=None,
 
             total_scans=total_scans,
             safe_count=safe_count,
@@ -245,36 +346,45 @@ def predict():
         )
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # SELECT DATASET RECORD
-    # --------------------------------------------------------
+    # ========================================================
 
     index = record_number - 1
 
     sample = X.iloc[[index]]
 
+    threat_intelligence = get_threat_intelligence(
+        record_number
+    )
 
-    # --------------------------------------------------------
+
+    # ========================================================
     # MODEL PREDICTION
-    # --------------------------------------------------------
+    # ========================================================
 
     prediction_value = model.predict(sample)[0]
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # MODEL PROBABILITY
-    # --------------------------------------------------------
-
-    probability_values = model.predict_proba(sample)[0]
-
-
-    # Find probability of ATTACK class safely
-    attack_probability = 0.0
+    # ========================================================
 
     try:
 
-        classes = list(model.classes_)
+        probability_values = model.predict_proba(sample)[0]
 
+        attack_probability = 0.0
+
+        classes = list(
+            getattr(
+                model,
+                "classes_",
+                []
+            )
+        )
+
+        # Find ATTACK class = 1
         if 1 in classes:
 
             attack_index = classes.index(1)
@@ -284,14 +394,8 @@ def predict():
                 * 100
             )
 
-        else:
-
-            attack_probability = 0.0
-
-    except Exception:
-
-        # Fallback for binary models
-        if len(probability_values) > 1:
+        # Fallback for binary classification
+        elif len(probability_values) > 1:
 
             attack_probability = (
                 probability_values[1]
@@ -302,6 +406,10 @@ def predict():
 
             attack_probability = 0.0
 
+    except Exception:
+
+        attack_probability = 0.0
+
 
     attack_probability = round(
         attack_probability,
@@ -309,16 +417,16 @@ def predict():
     )
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # ACTUAL LABEL
-    # --------------------------------------------------------
+    # ========================================================
 
     actual_value = y.iloc[index]
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # CONVERT PREDICTION TO TEXT
-    # --------------------------------------------------------
+    # ========================================================
 
     if prediction_value == 0:
 
@@ -329,9 +437,9 @@ def predict():
         prediction = "ATTACK"
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # CONVERT ACTUAL LABEL TO TEXT
-    # --------------------------------------------------------
+    # ========================================================
 
     if actual_value == 0:
 
@@ -342,9 +450,9 @@ def predict():
         actual = "ATTACK"
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # VERIFY PREDICTION
-    # --------------------------------------------------------
+    # ========================================================
 
     if prediction_value == actual_value:
 
@@ -364,9 +472,9 @@ def predict():
     )
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # RISK LEVEL
-    # --------------------------------------------------------
+    # ========================================================
 
     if risk_score >= 80:
 
@@ -385,9 +493,9 @@ def predict():
         risk_level = "LOW"
 
 
-    # --------------------------------------------------------
+    # ========================================================
     # THREAT STATUS
-    # --------------------------------------------------------
+    # ========================================================
 
     if prediction == "ATTACK":
 
@@ -526,6 +634,8 @@ def predict():
 
         recommended_action=recommended_action,
 
+        threat_intelligence=threat_intelligence,
+
         total_scans=total_scans,
 
         safe_count=safe_count,
@@ -537,50 +647,85 @@ def predict():
 
 
 # ============================================================
-# START APPLICATION
-# ============================================================
-# ============================================================
 # MODEL ANALYTICS PAGE
 # ============================================================
 
 @app.route("/analytics")
 def analytics():
 
-    # Load model comparison data
-    comparison_df = pd.read_csv("model_comparison.csv")
+    comparison_df = pd.read_csv(
+        "model_comparison.csv"
+    )
+
 
     # Convert decimal scores to percentages
+
     comparison_df["Accuracy"] = (
         comparison_df["Accuracy"] * 100
     ).round(2)
+
 
     comparison_df["Precision"] = (
         comparison_df["Precision"] * 100
     ).round(2)
 
+
     comparison_df["Recall"] = (
         comparison_df["Recall"] * 100
     ).round(2)
+
 
     comparison_df["F1 Score"] = (
         comparison_df["F1 Score"] * 100
     ).round(2)
 
+
     # Get Random Forest performance
-    rf = comparison_df[
+
+    rf_rows = comparison_df[
         comparison_df["Model"] == "Random Forest"
-    ].iloc[0]
+    ]
+
+
+    if not rf_rows.empty:
+
+        rf = rf_rows.iloc[0]
+
+        rf_accuracy = rf["Accuracy"]
+        rf_precision = rf["Precision"]
+        rf_recall = rf["Recall"]
+        rf_f1 = rf["F1 Score"]
+
+    else:
+
+        rf_accuracy = 0
+        rf_precision = 0
+        rf_recall = 0
+        rf_f1 = 0
+
 
     return render_template(
+
         "analytics.html",
 
-        comparison=comparison_df.to_dict("records"),
+        comparison=comparison_df.to_dict(
+            "records"
+        ),
 
-        rf_accuracy=rf["Accuracy"],
-        rf_precision=rf["Precision"],
-        rf_recall=rf["Recall"],
-        rf_f1=rf["F1 Score"]
+        rf_accuracy=rf_accuracy,
+
+        rf_precision=rf_precision,
+
+        rf_recall=rf_recall,
+
+        rf_f1=rf_f1
     )
+
+
+# ============================================================
+# START APPLICATION
+# ============================================================
+
 if __name__ == "__main__":
 
     app.run(
